@@ -1,0 +1,23 @@
+spring:
+  application:
+    name: audit-service
+  config:
+    import: optional:configserver:http://${CONFIG_SERVER_HOST:localhost}:8888, optional:file:.env[.properties]
+  datasource:
+    url: ${DB_AUDIT_URL}
+    username: ${DB_USERNAME}
+    password: ${DB_PASSWORD}
+  rabbitmq:
+    host: ${RABBITMQ_HOST}
+    port: ${RABBITMQ_PORT:5672}
+    username: ${RABBITMQ_USER}
+    password: ${RABBITMQ_PASS}
+    virtual-host: ${RABBITMQ_VHOST}
+
+server:
+  port: 8085
+  error:
+    include-message: never
+    include-binding-errors: never
+    include-stacktrace: never
+    include-exception: false

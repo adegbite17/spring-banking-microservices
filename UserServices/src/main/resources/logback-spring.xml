@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<configuration>
+
+    <include resource="org/springframework/boot/logging/logback/defaults.xml"/>
+
+    <appender name="CONSOLE" class="ch.qos.logback.core.ConsoleAppender">
+        <encoder>
+            <pattern>%d{yyyy MM dd HH:mm:ss.SSS} [%thread] %-5level %logger{36} traceId=%X{traceId:-none} : %msg%n</pattern>
+        </encoder>
+    </appender>
+
+    <!-- These two loggers print bound SQL parameter values at DEBUG level, -->
+    <!-- which can include raw passwords during the brief window before -->
+    <!-- hashing or other sensitive fields, keep them at WARN in every -->
+    <!-- environment including local development -->
+    <logger name="org.hibernate.SQL" level="WARN"/>
+    <logger name="org.hibernate.orm.jdbc.bind" level="WARN"/>
+
+    <!-- Full request and response body logging is convenient for debugging -->
+    <!-- but this endpoint receives raw passwords in the request body, keep -->
+    <!-- this off entirely rather than trying to mask it after the fact -->
+    <logger name="org.springframework.web.filter.CommonsRequestLoggingFilter" level="OFF"/>
+
+    <root level="INFO">
+        <appender-ref ref="CONSOLE"/>
+    </root>
+</configuration>

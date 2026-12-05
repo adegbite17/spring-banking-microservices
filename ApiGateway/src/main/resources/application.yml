@@ -1,0 +1,13 @@
+spring:
+  application:
+    name: api-gateway
+  config:
+    import: optional:configserver:http://${CONFIG_SERVER_HOST:localhost}:8888, optional:file:.env[.properties]
+jwt:
+  secret: ${JWT_SECRET}
+
+server:
+  error:
+    include-message: never
+    include-stacktrace: never
+    include-exception: false

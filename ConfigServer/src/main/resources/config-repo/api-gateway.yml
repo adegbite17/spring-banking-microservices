@@ -1,0 +1,83 @@
+spring:
+  cloud:
+    gateway:
+      routes:
+        - id: user-service-public
+          uri: http://${USER_SERVICE_HOST:localhost}:8081
+          predicates:
+            - Path=/api/v1/auth/**
+
+        - id: user-service-admin
+          uri: http://${USER_SERVICE_HOST:localhost}:8081
+          predicates:
+            - Path=/api/v1/admin/users/**
+          filters:
+            - JwtAuthenticationFilter
+
+        - id: user-service-support
+          uri: http://${USER_SERVICE_HOST:localhost}:8081
+          predicates:
+            - Path=/api/v1/support/**
+          filters:
+            - JwtAuthenticationFilter
+
+        - id: account-service-customer
+          uri: http://${ACCOUNT_SERVICE_HOST:localhost}:8082
+          predicates:
+            - Path=/api/v1/accounts/**
+          filters:
+            - JwtAuthenticationFilter
+
+        - id: account-service-admin
+          uri: http://${ACCOUNT_SERVICE_HOST:localhost}:8082
+          predicates:
+            - Path=/api/v1/admin/accounts/**
+          filters:
+            - JwtAuthenticationFilter
+
+        - id: transaction-service-customer
+          uri: http://${TRANSACTION_SERVICE_HOST:localhost}:8083
+          predicates:
+            - Path=/api/v1/transactions/**
+          filters:
+            - JwtAuthenticationFilter
+
+        - id: transaction-service-admin
+          uri: http://${TRANSACTION_SERVICE_HOST:localhost}:8083
+          predicates:
+            - Path=/api/v1/admin/transactions/**
+          filters:
+            - JwtAuthenticationFilter
+
+        - id: notification-service-customer
+          uri: http://${NOTIFICATION_SERVICE_HOST:localhost}:8084
+          predicates:
+            - Path=/api/v1/notifications/**
+          filters:
+            - JwtAuthenticationFilter
+
+        - id: notification-service-admin
+          uri: http://${NOTIFICATION_SERVICE_HOST:localhost}:8084
+          predicates:
+            - Path=/api/v1/admin/notifications/**
+          filters:
+            - JwtAuthenticationFilter
+
+        - id: audit-service-admin
+          uri: http://${AUDIT_SERVICE_HOST:localhost}:8085
+          predicates:
+            - Path=/api/v1/admin/audit/**
+          filters:
+            - JwtAuthenticationFilter
+
+jwt:
+  secret: ${JWT_SECRET}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health
+  endpoint:
+    health:
+      show-details: never

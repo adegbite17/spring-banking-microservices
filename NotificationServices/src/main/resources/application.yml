@@ -1,0 +1,42 @@
+spring:
+  application:
+    name: notification-service
+  config:
+    import: optional:configserver:http://${CONFIG_SERVER_HOST:localhost}:8888, optional:file:.env[.properties]
+  datasource:
+    url: ${DB_NOTIFICATION_URL}
+    username: ${DB_USERNAME}
+    password: ${DB_PASSWORD}
+  rabbitmq:
+    host: ${RABBITMQ_HOST}
+    port: ${RABBITMQ_PORT:5672}
+    username: ${RABBITMQ_USER}
+    password: ${RABBITMQ_PASS}
+    virtual-host: ${RABBITMQ_VHOST}
+  mail:
+    host: ${SMTP_HOST}
+    port: ${SMTP_PORT:465}
+    username: ${SMTP_USER}
+    password: ${SMTP_PASSWORD}
+    properties:
+      mail.smtp.auth: true
+      mail.smtp.ssl.enable: true
+
+server:
+  port: 8084
+  error:
+    include-message: never
+    include-binding-errors: never
+    include-stacktrace: never
+    include-exception: false
+
+twilio:
+  account-sid: ${TWILIO_ACCOUNT_SID}
+  auth-token: ${TWILIO_AUTH_TOKEN}
+  phone-number: ${TWILIO_PHONE_NUMBER}
+
+notification:
+  from-email: ${FROM_EMAIL}
+
+internal:
+  secret: ${INTERNAL_SECRET}

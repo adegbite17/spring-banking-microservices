@@ -1,0 +1,26 @@
+spring:
+  application:
+    name: transaction-service
+  config:
+    import: optional:configserver:http://${CONFIG_SERVER_HOST:localhost}:8888, optional:file:.env[.properties]
+  datasource:
+    url: ${DB_TRANSACTION_URL}
+    username: ${DB_USERNAME}
+    password: ${DB_PASSWORD}
+
+server:
+  port: 8083
+  error:
+    include-message: never
+    include-binding-errors: never
+    include-stacktrace: never
+    include-exception: false
+
+internal:
+  secret: ${INTERNAL_SECRET}
+
+account-service:
+  url: ${ACCOUNT_SERVICE_URL}
+
+user-service:
+  url: ${USER_SERVICE_URL}

@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0
+         http://maven.apache.org/xsd/maven-4.0.0.xsd">
+
+    <modelVersion>4.0.0</modelVersion>
+
+    <!-- This is the aggregator pom.
+         It does not build a jar itself.
+         It tells Maven which service folders belong to this project. -->
+
+    <groupId>com.bankingapp</groupId>
+    <artifactId>banking-app</artifactId>
+    <version>1.0.0</version>
+
+    <packaging>pom</packaging>
+
+    <name>banking app parent</name>
+    <description>
+        Learning project. Microservices banking backend built with Spring Boot.
+    </description>
+
+    <modules>
+        <module>ConfigServer</module>
+        <module>UserServices</module>
+        <module>ApiGateway</module>
+        <module>AccountServices</module>
+        <module>TransactionServices</module>
+        <module>NotificationServices</module>
+        <module>AuditServices</module>
+
+        <!-- Add these as you create them:
+        <module>AccountService</module>
+        <module>TransactionService</module>
+        <module>NotificationService</module>
+        <module>AuditService</module>
+        <module>ApiGateway</module>
+        -->
+    </modules>
+
+    <dependencies>
+
+        <!-- Only include this here if the root project actually needs it.
+             Usually, put service-specific dependencies in that service's pom.xml. -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-mail</artifactId>
+            <version>2.5.0</version>
+        </dependency>
+
+
+    </dependencies>
+
+</project>

@@ -1,0 +1,23 @@
+spring:
+  application:
+    name: account-service
+  config:
+    import: optional:configserver:http://${CONFIG_SERVER_HOST:localhost}:8888, optional:file:.env[.properties]
+  datasource:
+    url: ${DB_URL}
+    username: ${DB_USERNAME}
+    password: ${DB_PASSWORD}
+
+server:
+  port: 8082
+  error:
+    include-message: never
+    include-binding-errors: never
+    include-stacktrace: never
+    include-exception: false
+
+internal:
+  secret: ${INTERNAL_SECRET}
+
+user-service:
+  url: ${USER_SERVICE_URL}

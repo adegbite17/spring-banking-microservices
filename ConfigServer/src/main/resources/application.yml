@@ -1,0 +1,32 @@
+server:
+  port: 8888
+
+spring:
+  application:
+    name: config-server
+  profiles:
+    active: native
+  cloud:
+    config:
+      server:
+        # native means read config files from a local folder instead of git.
+        # switch this to a private git repo once you are comfortable, and
+        # never point it at a public repo since config often holds secrets.
+        native:
+          search-locations: classpath:/config-repo
+
+management:
+  endpoints:
+    web:
+      exposure:
+        # only expose health and info, never expose the full actuator surface
+        # publicly, endpoints like env or beans can leak configuration values
+        include: health, info
+  endpoint:
+    health:
+      show-details: never
+
+logging:
+  level:
+    root: INFO
+    org.springframework.cloud.config: INFO
