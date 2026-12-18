@@ -269,38 +269,27 @@ TransactionService ──► transaction.events exchange ──► notification.
 
 > **Note on startup time**: Spring Boot services take 90–110 seconds to start inside Docker. The `restart: unless-stopped` policy handles race conditions automatically — all services will be healthy within ~3 minutes of `docker compose up`.
 
-### Railway (recommended)
+### OCI Compute (Always Free option)
 
-[Railway](https://railway.app) is the recommended deployment platform. It supports `docker-compose.yml` natively, keeps services always running, and provides **$5 free credit per month** that resets automatically — sufficient for a low-traffic demo or portfolio project. No credit card is required to start. If you exceed the monthly credit, services pause until the next reset; you are never charged beyond the free credit.
+OCI can run this `docker-compose.yml` on a Linux virtual machine; it does not deploy the Compose file as a managed application. The Always Free Ampere A1 allocation currently allows up to **2 OCPUs and 12 GB of memory**. Availability varies by region, and Oracle may reclaim compute instances that meet its idle criteria. OCI account signup requires a payment card for identity verification.
 
-1. Push your repository to GitHub (ensure `.env` is in `.gitignore`)
-2. Go to [railway.app](https://railway.app) → **New Project** → **Deploy from GitHub repo**
-3. In your project settings, select **Docker Compose** as the deploy method
-4. Add all environment variables from `.env.example` under the **Variables** tab in the Railway dashboard
-5. Railway assigns a public URL to the `api-gateway` service — use that as your base URL for all API calls
+See [OCI Always Free resources](https://docs.oracle.com/en-us/iaas/Content/FreeTier/freetier_topic-Always_Free_Resources.htm) and the [OCI Free Tier FAQ](https://www.oracle.com/cloud/free/faq/) for current eligibility, limits, and terms.
 
-> The internal `postgres` service in `docker-compose.yml` is used as-is. Alternatively, you can replace it with Railway's managed PostgreSQL plugin for automatic backups.
+### AWS EC2
 
-### Render
+AWS can also run the Compose stack on a Linux EC2 virtual machine. AWS's current Free Plan offers new customers up to **$200 in credits for up to six months**; this is a trial, not a permanently free VM. AWS says most new customers do not need to provide a payment method, though it may request one for verification. Check the [AWS Free Tier terms](https://aws.amazon.com/free/free-tier-faqs/) before creating resources.
 
-> ⚠️ Render **does not support Docker Compose**. Each service must be deployed individually as a separate Web Service. Additionally, free-tier web services **spin down after 15 minutes of inactivity** and take ~30 seconds to cold-start, making them unsuitable for a live demo.
+### Deploying on either VM
 
-1. Push your repository to GitHub
-2. Create a **PostgreSQL** instance on [Render](https://render.com) — one instance, multiple databases
-3. Create a **Web Service** for each service, pointing to its subdirectory, with Docker as the runtime
-4. Set all environment variables in the Render dashboard under each service's **Environment** tab
-5. Set `SPRING_CONFIG_IMPORT=configserver:http://<config-server-render-url>:8888` on each downstream service
-
-### Fly.io
-
-> ⚠️ Fly.io no longer offers a meaningful free tier for multiple services. Running 8 containers will incur charges.
-
-```bash
-# Install flyctl, then for each service:
-fly launch --dockerfile Dockerfile --name bankingapp-user-service
-fly secrets set JWT_SECRET=... INTERNAL_SECRET=... # etc
-fly deploy
-```
+1. Create a Linux VM with enough memory for all seven Spring Boot services, PostgreSQL, and Docker. Use the provider's instructions to install Docker Engine and the Compose plugin.
+2. Clone the repository, copy `.env.example` to `.env`, and set the required values. Do not commit `.env`.
+3. Configure `RABBITMQ_*` to point to a reachable RabbitMQ broker. The Compose file does not start RabbitMQ; the README's prerequisites describe CloudAMQP as one option.
+4. Build and start the stack:
+   ```bash
+   docker compose up -d --build
+   ```
+5. In the cloud firewall/security group, allow SSH only from trusted IP addresses and expose only the API gateway (`8080`, or `80`/`443` if using a TLS reverse proxy). Do not expose PostgreSQL (`5432`) or the internal service ports (`8081`–`8085`, `8888`) to the public internet. The Compose file publishes these ports on the VM, so enforce this at the cloud firewall or remove the unnecessary host port mappings.
+6. Use `http://<vm-public-ip>:8080` as the API base URL, or your HTTPS domain if you configured a reverse proxy. Back up the `postgres_data` volume; it contains the application databases.
 
 ---
 
